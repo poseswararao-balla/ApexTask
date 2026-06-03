@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1780485230797,
+    "title": "Complete Internship Project",
+    "description": "            Submit Task Manager",
+    "priority": "High",
+    "dueDate": "2026-06-10",
+    "status": "In Progress"
+  },
+  {
+    "id": 1780488559524,
+    "title": "Resume preparation",
+    "description": "",
+    "priority": "High",
+    "dueDate": "2026-06-04",
+    "status": "Pending"
+  }
+]

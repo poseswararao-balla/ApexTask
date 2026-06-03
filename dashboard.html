@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ApexTask - Dashboard</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <!-- Navigation Header -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-glass px-4 py-3 mb-5">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="dashboard.html" class="navbar-brand d-flex align-items-center gap-2">
+                <i data-lucide="layers" class="text-primary fs-4"></i>
+                <span class="brand-text fs-4">Apex<span class="brand-accent">Task</span></span>
+            </a>
+            <button class="btn btn-secondary-outline d-flex align-items-center gap-2" onclick="logout()">
+                <i data-lucide="log-out" style="width: 18px; height: 18px;"></i>
+                Log Out
+            </button>
+        </div>
+    </nav>
+
+    <div class="container animate-fade-in mb-5">
+        
+        <!-- Header & Search -->
+        <div class="row align-items-center mb-5 g-4">
+            <div class="col-md-6">
+                <h2 class="font-weight-bold mb-1">Your Dashboard</h2>
+                <p class="text-muted mb-0">Manage and track your tasks in real time.</p>
+            </div>
+            <div class="col-md-6">
+                <div class="position-relative">
+                    <input type="text" id="search" class="form-control ps-5" placeholder="Search tasks by title..." onkeyup="loadTasks()">
+                    <i data-lucide="search" class="position-absolute text-muted" style="left: 18px; top: 15px; width: 18px; height: 18px;"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="row g-4 mb-5">
+            <div class="col-6 col-md-3">
+                <div class="glass-card stat-card">
+                    <div class="text-muted fs-6 mb-1">Total Tasks</div>
+                    <div id="totalTasksVal" class="stat-val brand-text">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-card stat-card">
+                    <div class="text-muted fs-6 mb-1">Pending</div>
+                    <div id="pendingTasksVal" class="stat-val text-warning">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-card stat-card">
+                    <div class="text-muted fs-6 mb-1">In Progress</div>
+                    <div id="inProgressTasksVal" class="stat-val text-primary">0</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="glass-card stat-card">
+                    <div class="text-muted fs-6 mb-1">Completed</div>
+                    <div id="completedTasksVal" class="stat-val text-success">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Workspace: Form & Task Listing -->
+        <div class="row g-5">
+            
+            <!-- Left Side: Task Form -->
+            <div class="col-lg-4">
+                <div class="glass-card p-4">
+                    <h4 class="mb-4 d-flex align-items-center gap-2">
+                        <i data-lucide="plus-circle" class="text-primary"></i>
+                        Add New Task
+                    </h4>
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label text-muted">Task Title</label>
+                        <input type="text" id="title" class="form-control" placeholder="What needs doing?">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label text-muted">Description</label>
+                        <textarea id="description" class="form-control" rows="3" placeholder="Provide details about the task"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="priority" class="form-label text-muted">Priority</label>
+                        <select id="priority" class="form-select">
+                            <option>High</option>
+                            <option>Medium</option>
+                            <option>Low</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="dueDate" class="form-label text-muted">Due Date</label>
+                        <input type="date" id="dueDate" class="form-control">
+                    </div>
+
+                    <button class="btn btn-primary-grad w-100 py-3" onclick="addTask()">
+                        Add Task
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right Side: Tasks Grid -->
+            <div class="col-lg-8">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="mb-0 d-flex align-items-center gap-2">
+                        <i data-lucide="list-todo" class="text-primary"></i>
+                        Active Tasks
+                    </h4>
+                </div>
+                
+                <div id="taskList" class="row g-4">
+                    <!-- Tasks will render dynamically here -->
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content glass-card p-2" style="background: rgba(15, 12, 27, 0.95); border: 1px solid rgba(255,255,255,0.15);">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title font-weight-bold" id="editModalLabel">Edit Task</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="editTaskId">
+                    <div class="mb-3">
+                        <label for="editTitle" class="form-label text-muted">Task Title</label>
+                        <input type="text" id="editTitle" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label for="editDescription" class="form-label text-muted">Task Description</label>
+                        <textarea id="editDescription" class="form-control" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editPriority" class="form-label text-muted">Priority</label>
+                        <select id="editPriority" class="form-select">
+                            <option>High</option>
+                            <option>Medium</option>
+                            <option>Low</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="editDueDate" class="form-label text-muted">Due Date</label>
+                        <input type="date" id="editDueDate" class="form-control">
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-secondary-outline" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary-grad" onclick="saveTaskEdit()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="dashboard.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
